@@ -44,6 +44,16 @@ void Animal::assignRunAwayTiles()
 	runAwayTiles = rand() % 5 + 1;
 }
 
+int Animal::getHP() const
+{
+	return HP;
+}
+
+void Animal::setAlive(bool b)
+{
+	alive = b;
+}
+
 bool Animal::move(int newX, int newY, const std::vector<Tile>& world, const std::vector<Animal*>& animals)
 {
 	if (canEnter(newX, newY, world) && !otherAnimalInTile(*this, newX, newY, animals))
@@ -385,4 +395,158 @@ void Boar::roam(const std::vector<Tile>& world, const std::vector<Animal*>& anim
 	std::size_t randomMove{ rand() % candidateMovesX.size()};
 
 	move(x + candidateMovesX[randomMove], y + candidateMovesY[randomMove], world, animals);
+}
+
+int  Wolf::aggroTiles{ 0 };
+bool Wolf::playerSpotted{ false };
+
+Wolf::Wolf(int startingX, int startingY) :
+	Animal(startingX, startingY, 'W', 3, 2), spawnRegion(0), pathX(0), pathY(0)
+{
+	alive = false;
+}
+
+int Wolf::getSpawnRegion() const
+{
+	return spawnRegion;
+}
+
+void Wolf::setSpawnRegion(int region)
+{
+	spawnRegion = region;
+}
+
+void Wolf::setDestination(int x, int y)
+{
+	destinationX = x;
+	destinationY = y;
+}
+
+void Wolf::setInitialPath(int x, int y)
+{
+	pathX = x;
+	pathY = y;
+}
+
+void Wolf::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals)
+{
+	int xToCheck{ spawnRegion == 2 || spawnRegion == 4 ? pathX : x };
+	int yToCheck{ spawnRegion == 1 || spawnRegion == 3 ? pathY : y };
+
+	if (manhattanDistance(xToCheck, yToCheck, player.getX(), player.getY()) <= 2 && !playerSpotted)
+	{
+		playerSpotted = true;
+		aggroTiles = rand() % 4 + 2;
+	}
+
+	if (aggroTiles)
+		chase(world, player, animals);
+	else
+		walk(world, animals);
+
+	if (x == player.getX() && y == player.getY())
+	{
+		std::cout << "A wolf leaps at you and bites you!\n";
+		player.takeDamage(2);
+	}
+}
+
+void Wolf::walk(const std::vector<Tile>& world, const std::vector<Animal*>& animals)
+{
+	// generate this from the ground up my contract pass blows
+
+	std::vector<int> xOffsets{ -1, 1, 0, 0 };
+	std::vector<int> yOffsets{ 0, 0, -1, 1 };
+
+	int currentDistance{ manhattanDistance(x, y, destinationX, destinationY) };
+	int bestDistance{ currentDistance };
+	int bestX{ x };
+	int bestY{ y };
+	bool routeFound{ false };
+
+	for (int i{ 0 }; i < 4; i++)
+	{
+		int candidateX{ x + xOffsets[i] };
+		int candidateY{ y + yOffsets[i] };
+
+		if (!canEnter(candidateX, candidateY, world))
+			continue;
+
+		int candidateDistance{ manhattanDistance(candidateX, candidateY, destinationX, destinationY) };
+
+		if (candidateDistance < bestDistance)
+		{
+			bestDistance = candidateDistance;
+			bestX = candidateX;
+			bestY = candidateY;
+			routeFound = true;
+		}
+	}
+
+	if (routeFound)
+		move(bestX, bestY, world, animals);
+
+	// if the wolf reached their destination
+	if (x == destinationX && y == destinationY)
+	{
+		alive = false;
+		return;
+	}
+
+	if (spawnRegion == 1)
+	{
+		pathY = y + 1;
+	}
+	else if (spawnRegion == 2)
+	{
+		pathX = x + 1;
+	}
+	else if (spawnRegion == 3)
+	{
+		pathY = y - 1;
+	}
+	else if (spawnRegion == 4)
+	{
+		pathX = x - 1;
+	}
+}
+
+void Wolf::chase(std::vector<Tile>& world, Player& player, const std::vector<Animal*>& animals)
+{
+	std::vector<int> xOffsets{ -1, 1, 0, 0 };
+	std::vector<int> yOffsets{ 0, 0, -1, 1 };
+
+	int currentDistance{ manhattanDistance(x, y, player.getX(), player.getY()) };
+	int bestDistance{ currentDistance };
+	int bestX{ x };
+	int bestY{ y };
+	bool routeFound{ false };
+
+	for (int i{ 0 }; i < 4; i++)
+	{
+		int candidateX{ x + xOffsets[i] };
+		int candidateY{ y + yOffsets[i] };
+
+		if (!canEnter(candidateX, candidateY, world))
+			continue;
+
+		int candidateDistance{ manhattanDistance(candidateX, candidateY, player.getX(), player.getY()) };
+
+		if (candidateDistance < bestDistance)
+		{
+			bestDistance = candidateDistance;
+			bestX = candidateX;
+			bestY = candidateY;
+			routeFound = true;
+		}
+	}
+
+	if (routeFound)
+		move(bestX, bestY, world, animals);
+
+
+	aggroTiles--;
+
+	if (aggroTiles <= 0)
+		playerSpotted = false;
 }

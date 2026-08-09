@@ -145,3 +145,88 @@ bool otherAnimalInTile(const Animal& animalCalling, int xCandidate, int yCandida
 
 	return false;
 }
+
+void spawnWolves(const std::vector<Animal*>& animals, std::vector<Wolf*>& wolves, const std::vector<Tile>& world)
+{
+	// 1 = north, 2 = west, 3 = south and 4 = east
+	int randomSpawnRegion{ rand() % 4 + 1 };
+	int upperLimit{};
+	int randSpawnX{ 0 };
+	int randSpawnY{ 0 };
+
+	if (randomSpawnRegion == 1 || randomSpawnRegion == 3)
+		upperLimit = WIDTH;
+	else if (randomSpawnRegion == 2 || randomSpawnRegion == 4)
+		upperLimit = HEIGHT;
+
+	// generate random spawn coordinate (either x or y)
+	if (randomSpawnRegion == 1)
+	{
+		randSpawnX = rand() % upperLimit;
+	}
+	else if (randomSpawnRegion == 2)
+	{
+		randSpawnY = rand() % upperLimit;
+	}
+	else if (randomSpawnRegion == 3)
+	{
+		randSpawnX = rand() % upperLimit;
+		randSpawnY = HEIGHT - 1;
+	}
+	else if (randomSpawnRegion == 4)
+	{
+		randSpawnY = rand() % upperLimit;
+		randSpawnX = WIDTH - 1;
+	}
+
+	for (Wolf* wolf : wolves)
+	{
+		if (wolf->getHP() <= 0)
+			continue;
+
+		wolf->setSpawnRegion(randomSpawnRegion);
+		wolf->setAlive(true);
+
+		if (randomSpawnRegion == 1 || randomSpawnRegion == 3)
+		{
+			while (!wolf->move(randSpawnX, randSpawnY, world, animals))
+			{
+				randSpawnX++;
+
+				if (randSpawnX >= WIDTH)
+					randSpawnX = 0;
+			}
+		}
+		else if (randomSpawnRegion == 2 || randomSpawnRegion == 4)
+		{
+			while (!wolf->move(randSpawnX, randSpawnY, world, animals))
+			{
+				randSpawnY++;
+
+				if (randSpawnY >= HEIGHT)
+					randSpawnY = 0;
+			}
+		}
+
+		if (randomSpawnRegion == 1)
+		{
+			wolf->setDestination(randSpawnX, HEIGHT - 1);
+			wolf->setInitialPath(randSpawnX, 1);
+		}
+		else if (randomSpawnRegion == 2)
+		{
+			wolf->setDestination(WIDTH - 1, randSpawnY);
+			wolf->setInitialPath(0, randSpawnY);
+		}
+		else if (randomSpawnRegion == 3)
+		{
+			wolf->setDestination(randSpawnX, 0);
+			wolf->setInitialPath(randSpawnX, HEIGHT - 1);
+		}
+		else if (randomSpawnRegion == 4)
+		{
+			wolf->setDestination(0, randSpawnY);
+			wolf->setInitialPath(WIDTH - 1, randSpawnY);
+		}
+	}
+}

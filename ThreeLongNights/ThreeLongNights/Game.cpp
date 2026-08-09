@@ -78,7 +78,12 @@ int main()
 	std::vector<int> boarStartingCoords{ getValidStartingCoordinates(world, player) };
 	Boar boar(boarStartingCoords[0], boarStartingCoords[1], bear);
 
-	std::vector<Animal*> animals{&bear, &chicken, &boar};
+	Wolf wolf1(0, 0);
+	Wolf wolf2(0, 1);
+	Wolf wolf3(0, 2);
+
+	std::vector<Animal*> animals{&bear, &chicken, &boar, &wolf1, &wolf2, &wolf3};
+	std::vector<Wolf*> wolves{ &wolf1, &wolf2, &wolf3 };
 
 	// game ends after 300 ticks (3 days)
 	while (tick <= 300 && player.getHealth() > 0)
@@ -129,6 +134,11 @@ int main()
 			{
 				std::cout << "There is no valid tile to interact with!\n";
 			}
+		}
+
+		if ((tick - 1) % 50 == 0 && tick != 1 && (tick - 1) % 100 != 0)
+		{
+			spawnWolves(animals, wolves, world);
 		}
 
 		for (Animal* animal : animals)

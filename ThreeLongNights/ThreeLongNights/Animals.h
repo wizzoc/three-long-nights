@@ -23,6 +23,8 @@ public:
 	int getY() const;
 	bool isAlive() const;
 	int getFoodValue() const;
+	int getHP() const;
+	void setAlive(bool b);
 	void assignRunAwayTiles();
 	virtual void takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals) = 0;
 	bool move(int x, int y, const std::vector<Tile>& world, const std::vector<Animal*>& animals);
@@ -66,6 +68,28 @@ public:
 	void chase(const std::vector<Tile>& world, Player& player, const std::vector<Animal*>& animals);
 	void roam(const std::vector<Tile>& world, const std::vector<Animal*>& animals);
 	Boar(int startingX, int startingY, Bear& bear);
+};
+
+class Wolf : public Animal
+{
+	static int aggroTiles;
+	static bool playerSpotted;
+	int spawnRegion;
+	int pathX;
+	int pathY;
+	int destinationX;
+	int destinationY;
+
+public:
+	int getSpawnRegion() const;
+	void setSpawnRegion(int region);
+	void setDestination(int x, int y);
+	void setInitialPath(int x, int y);
+	void takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals) override;
+	void chase(std::vector<Tile>& world, Player& player, const std::vector<Animal*>& animals);
+	void walk(const std::vector<Tile>& world, const std::vector<Animal*>& animals);
+
+	Wolf(int startingX, int startingY);
 };
 
 #endif
