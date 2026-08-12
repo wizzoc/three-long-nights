@@ -463,14 +463,17 @@ void Wolf::walk(const std::vector<Tile>& world, const std::vector<Animal*>& anim
 	int bestX{ x };
 	int bestY{ y };
 	bool routeFound{ false };
+	std::vector<int> legalMoveIndexes{};
 
 	for (int i{ 0 }; i < 4; i++)
 	{
 		int candidateX{ x + xOffsets[i] };
 		int candidateY{ y + yOffsets[i] };
 
-		if (!canEnter(candidateX, candidateY, world))
+		if (!canEnter(candidateX, candidateY, world) || otherAnimalInTile(*this, candidateX, candidateY, animals))
 			continue;
+
+		legalMoveIndexes.push_back(i);
 
 		int candidateDistance{ manhattanDistance(candidateX, candidateY, destinationX, destinationY) };
 
@@ -485,6 +488,11 @@ void Wolf::walk(const std::vector<Tile>& world, const std::vector<Animal*>& anim
 
 	if (routeFound)
 		move(bestX, bestY, world, animals);
+	else if (!legalMoveIndexes.empty())
+	{
+		std::size_t randIndex{ rand() % legalMoveIndexes.size() };
+		move(x + xOffsets[legalMoveIndexes[randIndex]], y + yOffsets[legalMoveIndexes[randIndex]], world, animals);
+	}
 
 	// if the wolf reached their destination
 	if (x == destinationX && y == destinationY)
@@ -521,14 +529,17 @@ void Wolf::chase(std::vector<Tile>& world, Player& player, const std::vector<Ani
 	int bestX{ x };
 	int bestY{ y };
 	bool routeFound{ false };
+	std::vector<int> legalMoveIndexes{};
 
 	for (int i{ 0 }; i < 4; i++)
 	{
 		int candidateX{ x + xOffsets[i] };
 		int candidateY{ y + yOffsets[i] };
 
-		if (!canEnter(candidateX, candidateY, world))
+		if (!canEnter(candidateX, candidateY, world) || otherAnimalInTile(*this, candidateX, candidateY, animals))
 			continue;
+
+		legalMoveIndexes.push_back(i);
 
 		int candidateDistance{ manhattanDistance(candidateX, candidateY, player.getX(), player.getY()) };
 
@@ -543,6 +554,11 @@ void Wolf::chase(std::vector<Tile>& world, Player& player, const std::vector<Ani
 
 	if (routeFound)
 		move(bestX, bestY, world, animals);
+	else if (!legalMoveIndexes.empty())
+		{
+			std::size_t randIndex{ rand() % legalMoveIndexes.size() };
+			move(x + xOffsets[legalMoveIndexes[randIndex]], y + yOffsets[legalMoveIndexes[randIndex]], world, animals);
+		}
 
 
 	aggroTiles--;
