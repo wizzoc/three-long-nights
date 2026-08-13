@@ -88,6 +88,23 @@ int main()
 	// game ends after 300 ticks (3 days)
 	while (tick <= 300 && player.getHealth() > 0)
 	{
+		if ((tick - 1) % 50 == 0 && tick != 1 && (tick - 1) % 100 != 0)
+		{
+			bool wolfStillOnMap{ false };
+
+			for (Wolf* wolf : wolves)
+			{
+				if (wolf->isAlive())
+				{
+					wolfStillOnMap = true;
+					break;
+				}
+			}
+
+			if (!wolfStillOnMap)
+				spawnWolves(animals, wolves, world);
+		}
+
 		int newX{ player.getX()};
 		int newY{ player.getY()};
 		printWorld(world, tick, player, animals);
@@ -134,11 +151,6 @@ int main()
 			{
 				std::cout << "There is no valid tile to interact with!\n";
 			}
-		}
-
-		if ((tick - 1) % 50 == 0 && tick != 1 && (tick - 1) % 100 != 0)
-		{
-			spawnWolves(animals, wolves, world);
 		}
 
 		for (Animal* animal : animals)

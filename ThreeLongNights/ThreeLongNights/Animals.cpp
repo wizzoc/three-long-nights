@@ -66,6 +66,54 @@ bool Animal::move(int newX, int newY, const std::vector<Tile>& world, const std:
 	return false;
 }
 
+void Animal::takeBestMove(int targetX, int targetY, const std::vector<Tile>& world, const std::vector<Animal*>& animals, Approach approach)
+{
+	std::vector<int> xOffsets{ -1, 1, 0, 0 };
+	std::vector<int> yOffsets{ 0, 0, -1, 1 };
+
+	int currentDistance{ manhattanDistance(x, y, targetX, targetY) };
+	int bestDistance{ currentDistance };
+	int bestX{ x };
+	int bestY{ y };
+	bool routeFound{ false };
+	std::vector<int> legalMoveIndexes{};
+
+	for (int i{ 0 }; i < 4; i++)
+	{
+		int candidateX{ x + xOffsets[i] };
+		int candidateY{ y + yOffsets[i] };
+
+		if (!canEnter(candidateX, candidateY, world) || otherAnimalInTile(*this, candidateX, candidateY, animals))
+			continue;
+
+		legalMoveIndexes.push_back(i);
+
+		int candidateDistance{ manhattanDistance(candidateX, candidateY, targetX, targetY) };
+		bool approachCheck{};
+
+		if (approach == Approach::Away)
+			approachCheck = candidateDistance > bestDistance;
+		else
+			approachCheck = candidateDistance < bestDistance;
+
+		if (approachCheck)
+		{
+			bestDistance = candidateDistance;
+			bestX = candidateX;
+			bestY = candidateY;
+			routeFound = true;
+		}
+	}
+
+	if (routeFound)
+		move(bestX, bestY, world, animals);
+	else if (!legalMoveIndexes.empty())
+	{
+		std::size_t randIndex{ rand() % legalMoveIndexes.size() };
+		move(x + xOffsets[legalMoveIndexes[randIndex]], y + yOffsets[legalMoveIndexes[randIndex]], world, animals);
+	}
+}
+
 void Animal::takeDamage()
 {
 	HP -= 1;
@@ -251,37 +299,7 @@ void Chicken::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int
 {
 	if (beingAttacked)
 	{
-		std::vector<int> xOffsets{ -1, 1, 0, 0 };
-		std::vector<int> yOffsets{ 0, 0, -1, 1 };
-
-		int currentDistance{ manhattanDistance(x, y, player.getX(), player.getY()) };
-		int bestDistance{ currentDistance };
-		int bestX{ x };
-		int bestY{ y };
-		bool escapeFound{ false };
-
-		for (int i{ 0 }; i < 4; i++)
-		{
-			int candidateX{ x + xOffsets[i] };
-			int candidateY{ y + yOffsets[i] };
-
-			if (!canEnter(candidateX, candidateY, world))
-				continue;
-
-			int candidateDistance{ manhattanDistance(candidateX, candidateY, player.getX(), player.getY()) };
-
-			if (candidateDistance > bestDistance)
-			{
-				bestDistance = candidateDistance;
-				bestX = candidateX;
-				bestY = candidateY;
-				escapeFound = true;
-			}
-		}
-
-		if (escapeFound)
-			move(bestX, bestY, world, animals);
-
+		takeBestMove(player.getX(), player.getY(), world, animals, Approach::Away);
 		runAwayTiles--;
 	}
 	else
@@ -300,7 +318,6 @@ void Chicken::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int
 			if (!move(x, y + randomYDirection, world, animals))
 				move(x + randomXDirection, y, world, animals);
 		}
-
 	}
 
 	if (runAwayTiles <= 0)
@@ -330,37 +347,7 @@ void Boar::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int ti
 
 void Boar::chase(const std::vector<Tile>& world, Player& player, const std::vector<Animal*>& animals)
 {
-	std::vector<int> xOffsets{ -1, 1, 0, 0 };
-	std::vector<int> yOffsets{ 0, 0, -1, 1 };
-
-	int currentDistance{ manhattanDistance(x, y, player.getX(), player.getY()) };
-	int bestDistance{ currentDistance };
-	int bestX{ x };
-	int bestY{ y };
-	bool routeFound{ false };
-
-	for (int i{ 0 }; i < 4; i++)
-	{
-		int candidateX{ x + xOffsets[i] };
-		int candidateY{ y + yOffsets[i] };
-
-		if (!canEnter(candidateX, candidateY, world))
-			continue;
-
-		int candidateDistance{ manhattanDistance(candidateX, candidateY, player.getX(), player.getY()) };
-
-		if (candidateDistance < bestDistance)
-		{
-			bestDistance = candidateDistance;
-			bestX = candidateX;
-			bestY = candidateY;
-			routeFound = true;
-		}
-	}
-
-	if (routeFound)
-		move(bestX, bestY, world, animals);
-
+	takeBestMove(player.getX(), player.getY(), world, animals, Approach::Toward);
 
 	aggroTiles--;
 
@@ -378,7 +365,7 @@ void Boar::roam(const std::vector<Tile>& world, const std::vector<Animal*>& anim
 
 	for (int i{ 0 }; i < 4; i++)
 	{
-		if (canEnter(x + xOffsets[i], y + yOffsets[i], world))
+		if (canEnter(x + xOffsets[i], y + yOffsets[i], world) && !otherAnimalInTile(*this, x + xOffsets[i], y + yOffsets[i], animals))
 		{
 			if (manhattanDistance(x + xOffsets[i], y + yOffsets[i], bear.getX(), bear.getY()) <= 2 && bear.isAlive())
 				continue;
@@ -453,46 +440,7 @@ void Wolf::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int ti
 
 void Wolf::walk(const std::vector<Tile>& world, const std::vector<Animal*>& animals)
 {
-	// generate this from the ground up my contract pass blows
-
-	std::vector<int> xOffsets{ -1, 1, 0, 0 };
-	std::vector<int> yOffsets{ 0, 0, -1, 1 };
-
-	int currentDistance{ manhattanDistance(x, y, destinationX, destinationY) };
-	int bestDistance{ currentDistance };
-	int bestX{ x };
-	int bestY{ y };
-	bool routeFound{ false };
-	std::vector<int> legalMoveIndexes{};
-
-	for (int i{ 0 }; i < 4; i++)
-	{
-		int candidateX{ x + xOffsets[i] };
-		int candidateY{ y + yOffsets[i] };
-
-		if (!canEnter(candidateX, candidateY, world) || otherAnimalInTile(*this, candidateX, candidateY, animals))
-			continue;
-
-		legalMoveIndexes.push_back(i);
-
-		int candidateDistance{ manhattanDistance(candidateX, candidateY, destinationX, destinationY) };
-
-		if (candidateDistance < bestDistance)
-		{
-			bestDistance = candidateDistance;
-			bestX = candidateX;
-			bestY = candidateY;
-			routeFound = true;
-		}
-	}
-
-	if (routeFound)
-		move(bestX, bestY, world, animals);
-	else if (!legalMoveIndexes.empty())
-	{
-		std::size_t randIndex{ rand() % legalMoveIndexes.size() };
-		move(x + xOffsets[legalMoveIndexes[randIndex]], y + yOffsets[legalMoveIndexes[randIndex]], world, animals);
-	}
+	takeBestMove(pathX, pathY, world, animals, Approach::Toward);
 
 	// if the wolf reached their destination
 	if (x == destinationX && y == destinationY)
@@ -521,45 +469,7 @@ void Wolf::walk(const std::vector<Tile>& world, const std::vector<Animal*>& anim
 
 void Wolf::chase(std::vector<Tile>& world, Player& player, const std::vector<Animal*>& animals)
 {
-	std::vector<int> xOffsets{ -1, 1, 0, 0 };
-	std::vector<int> yOffsets{ 0, 0, -1, 1 };
-
-	int currentDistance{ manhattanDistance(x, y, player.getX(), player.getY()) };
-	int bestDistance{ currentDistance };
-	int bestX{ x };
-	int bestY{ y };
-	bool routeFound{ false };
-	std::vector<int> legalMoveIndexes{};
-
-	for (int i{ 0 }; i < 4; i++)
-	{
-		int candidateX{ x + xOffsets[i] };
-		int candidateY{ y + yOffsets[i] };
-
-		if (!canEnter(candidateX, candidateY, world) || otherAnimalInTile(*this, candidateX, candidateY, animals))
-			continue;
-
-		legalMoveIndexes.push_back(i);
-
-		int candidateDistance{ manhattanDistance(candidateX, candidateY, player.getX(), player.getY()) };
-
-		if (candidateDistance < bestDistance)
-		{
-			bestDistance = candidateDistance;
-			bestX = candidateX;
-			bestY = candidateY;
-			routeFound = true;
-		}
-	}
-
-	if (routeFound)
-		move(bestX, bestY, world, animals);
-	else if (!legalMoveIndexes.empty())
-		{
-			std::size_t randIndex{ rand() % legalMoveIndexes.size() };
-			move(x + xOffsets[legalMoveIndexes[randIndex]], y + yOffsets[legalMoveIndexes[randIndex]], world, animals);
-		}
-
+	takeBestMove(player.getX(), player.getY(), world, animals, Approach::Toward);
 
 	aggroTiles--;
 

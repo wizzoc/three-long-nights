@@ -18,6 +18,7 @@ protected:
 	int runAwayTiles{ 0 };
 
 public:
+	enum class Approach { Away, Toward };
 	char getSymbol() const;
 	int getX() const;
 	int getY() const;
@@ -28,6 +29,7 @@ public:
 	void assignRunAwayTiles();
 	virtual void takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals) = 0;
 	bool move(int x, int y, const std::vector<Tile>& world, const std::vector<Animal*>& animals);
+	void takeBestMove(int targetX, int targetY, const std::vector<Tile>& world, const std::vector<Animal*>& animals, Approach approach);
 	void takeDamage();
 	Animal(int startingX, int startingY, char ascii, int startingHP, int foodValue);
 };
