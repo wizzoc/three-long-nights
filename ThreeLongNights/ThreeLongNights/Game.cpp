@@ -11,30 +11,38 @@
 void printWorld(const std::vector<Tile>& world, int tick, const Player& player, std::vector<Animal*>&animals)
 {
 	std::string timeOfDay { isDay(tick) ? "Day" : "Night"};
+	int radius{ isDay(tick) ? 3 : 2 };
 
 	std::cout << "Tick " << tick << " - " << timeOfDay << " | HP: " << player.getHealth() << "/10 | Hunger: " << player.getHunger() << "/10 | Thirst : " << player.getThirst() << "/10\n";
 	// nested for loop to print rows (which come first, y) and columns (second, x)
-	for (int y{ 0 }; y < HEIGHT; y++)
+	for (int y{ player.getY() - radius}; y <= player.getY() + radius; y++)
 	{
-		for (int x{ 0 }; x < WIDTH; x++)
+		for (int x{ player.getX() - radius}; x <= player.getX() + radius; x++)
 		{
-			bool animalFound{ false };
-			for (Animal* animal : animals)
+			if (isInBounds(x, y))
 			{
-				if (x == animal->getX() && y == animal->getY() && animal->isAlive())
+				bool animalFound{ false };
+				for (Animal* animal : animals)
 				{
-					std::cout << ' ' << animal->getSymbol() << ' ';
-					animalFound = true;
-					break;
+					if (x == animal->getX() && y == animal->getY() && animal->isAlive())
+					{
+						std::cout << ' ' << animal->getSymbol() << ' ';
+						animalFound = true;
+						break;
+					}
+				}
+
+				if (!animalFound)
+				{
+					if (x == player.getX() && y == player.getY())
+						std::cout << ' ' << player.getSymbol() << ' ';
+					else
+						std::cout << ' ' << world[cellIndex(x, y)].getSymbol() << ' ';
 				}
 			}
-
-			if (!animalFound)
+			else
 			{
-				if (x == player.getX() && y == player.getY())
-					std::cout << ' ' << player.getSymbol() << ' ';
-				else
-					std::cout << ' ' << world[cellIndex(x, y)].getSymbol() << ' ';
+				std::cout << " # ";
 			}
 		}
 
