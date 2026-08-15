@@ -4,6 +4,7 @@
 class Tile
 {
 	char symbol;
+	bool discovered;
 	bool hasResource;
 	int lastTickThatHadResource;
 	static constexpr int REPLENISH_TICKS{ 50 };
@@ -18,6 +19,8 @@ private:
 
 public:
 	char getSymbol() const;
+	bool isDiscovered() const;
+	void discover();
 	TileType getTileType() const;
 	bool getHasResource(int tick);
 	void takeResource(int tick);

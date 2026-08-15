@@ -8,7 +8,8 @@
 #include "GameHelpers.h"
 
 // prints the grid as passed to it with divisions between layers and labels the tick
-void printWorld(const std::vector<Tile>& world, int tick, const Player& player, std::vector<Animal*>&animals)
+// also determines which tiles have been discovered
+void renderView(std::vector<Tile>& world, int tick, const Player& player, std::vector<Animal*>&animals)
 {
 	std::string timeOfDay { isDay(tick) ? "Day" : "Night"};
 	int radius{ isDay(tick) ? 3 : 2 };
@@ -21,6 +22,9 @@ void printWorld(const std::vector<Tile>& world, int tick, const Player& player, 
 		{
 			if (isInBounds(x, y))
 			{
+				Tile& cell{ world[cellIndex(x, y)] };
+				cell.discover();
+
 				bool animalFound{ false };
 				for (Animal* animal : animals)
 				{
@@ -37,7 +41,7 @@ void printWorld(const std::vector<Tile>& world, int tick, const Player& player, 
 					if (x == player.getX() && y == player.getY())
 						std::cout << ' ' << player.getSymbol() << ' ';
 					else
-						std::cout << ' ' << world[cellIndex(x, y)].getSymbol() << ' ';
+						std::cout << ' ' << cell.getSymbol() << ' ';
 				}
 			}
 			else
@@ -115,7 +119,7 @@ int main()
 
 		int newX{ player.getX()};
 		int newY{ player.getY()};
-		printWorld(world, tick, player, animals);
+		renderView(world, tick, player, animals);
 
 		char playerInput{ getValidatedPlayerAction("Type w/a/s/d for movement, or x to open the interact options.", validActionChars)};
 		bool playerTriedToMove{ playerInput != 'x' && playerInput != 'X'};

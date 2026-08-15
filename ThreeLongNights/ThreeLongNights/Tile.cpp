@@ -1,7 +1,7 @@
 #include "Tile.h"
 
 Tile::Tile(TileType type) :
-	tileType(type), hasResource(true), lastTickThatHadResource(0)
+	discovered(false), hasResource(true), lastTickThatHadResource(0), tileType(type)
 { 
 	if (type == Tile::Water)
 		symbol = '~';
@@ -14,6 +14,16 @@ Tile::Tile(TileType type) :
 char Tile::getSymbol() const
 {
 	return symbol;
+}
+
+bool Tile::isDiscovered() const
+{
+	return discovered;
+}
+
+void Tile::discover()
+{
+	discovered = true;
 }
 
 Tile::TileType Tile::getTileType() const
