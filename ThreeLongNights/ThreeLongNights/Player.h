@@ -12,6 +12,9 @@ class Player {
 	int hunger;
 	int thirst;
 	char symbol;
+	int mealsEaten;
+	int drinksTaken;
+	int stepsTaken;
 	const int MAX_HUNGER{ 10 };
 	const int MAX_THIRST{ 10 };
 	const int MAX_HEALTH{ 10 };
@@ -23,14 +26,17 @@ public:
 	int getHealth() const;
 	int getHunger() const;
 	int getThirst() const;
+	int getMealsEaten() const;
+	int getDrinksTaken() const;
+	int getStepsTaken() const;
 	void setPos(int newX, int newY);
 	void interactEntity(Animal& animal);
 	void interactTile(Tile& tile, int tick);
 	void takeDamage(int damage);
 	void eat(int hungerValue);
+	void drink();
 	void getHungry();
 	void getThirsty();
-	void drink();
 	void heal(int amount);
 	Player(int startingX, int startingY, int startingHunger, int startingThirst);
 };

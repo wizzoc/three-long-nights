@@ -3,7 +3,7 @@
 #include <iostream>
 
 Player::Player(int startingX, int startingY, int startingHunger, int startingThirst) :
-	x(startingX), y(startingY), hunger(startingHunger), thirst(startingThirst), symbol('@'), health(10)
+	x(startingX), y(startingY), health(10), hunger(startingHunger), thirst(startingThirst), symbol('@'), mealsEaten(0), drinksTaken(0), stepsTaken(0)
 { };
 
 int Player::getX() const
@@ -36,10 +36,26 @@ int Player::getThirst() const
 	return thirst;
 }
 
+int Player::getMealsEaten() const
+{
+	return mealsEaten;
+}
+
+int Player::getDrinksTaken() const
+{
+	return drinksTaken;
+}
+
+int Player::getStepsTaken() const
+{
+	return stepsTaken;
+}
+
 void Player::setPos(int newX, int newY)
 {
 	x = newX;
 	y = newY;
+	stepsTaken++;
 }
 
 void Player::interactTile(Tile& tile, int tick)
@@ -102,6 +118,7 @@ void Player::takeDamage(int damage)
 void Player::eat(int hungerValue)
 {
 	hunger += hungerValue;
+	mealsEaten++;
 
 	if (hunger > MAX_HUNGER)
 		hunger = MAX_HUNGER;
@@ -110,6 +127,7 @@ void Player::eat(int hungerValue)
 void Player::drink()
 {
 	thirst += 2;
+	drinksTaken++;
 
 	if (thirst > MAX_THIRST)
 		thirst = MAX_THIRST;

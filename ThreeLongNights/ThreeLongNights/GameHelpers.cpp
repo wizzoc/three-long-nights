@@ -230,3 +230,15 @@ void spawnWolves(const std::vector<Animal*>& animals, std::vector<Wolf*>& wolves
 		}
 	}
 }
+
+int countTilesDiscovered(const std::vector<Tile>& world)
+{
+	int count{ 0 };
+	for (const Tile& tile : world)
+	{
+		if (tile.isDiscovered())
+			count++;
+	}
+
+	return count;
+}

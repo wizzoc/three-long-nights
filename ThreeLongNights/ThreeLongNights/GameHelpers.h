@@ -23,5 +23,6 @@ std::vector<int> getValidStartingCoordinates(const std::vector<Tile>& world, con
 int manhattanDistance(int x1, int y1, int x2, int y2);
 bool otherAnimalInTile(const Animal& animalCalling, int x, int y, const std::vector<Animal*>& animals);
 void spawnWolves(const std::vector<Animal*>& animals, std::vector<Wolf*>& wolves, const std::vector<Tile>& world);
+int countTilesDiscovered(const std::vector<Tile>& world);
 
 #endif

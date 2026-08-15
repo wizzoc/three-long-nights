@@ -229,9 +229,16 @@ int main()
 		}
 	}
 
+	std::cout << '\n';
+
+	// begin stat celebration
+	int tilesDiscovered{ countTilesDiscovered(world) };
+
+	std::cout << "Meals eaten: " << player.getMealsEaten() << '\n';
+	std::cout << "Drinks taken: " << player.getDrinksTaken() << '\n';
+	std::cout << "Steps taken: " << player.getStepsTaken() << '\n';
+	std::cout << "Original tiles discovered: " << tilesDiscovered << "/" << WIDTH * HEIGHT << '\n';
+
 	std::cin.get();
 	return 0;
-
-	// TODO: add game completion celebration
-	// maybe with stats? original tiles explored, berries picked, etc?
 }
