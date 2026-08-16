@@ -2,6 +2,7 @@
 #define PLAYER5837191
 
 #include "Tile.h"
+#include "Color.h"
 
 class Animal;
 
@@ -12,6 +13,7 @@ class Player {
 	int hunger;
 	int thirst;
 	char symbol;
+	Color color;
 	int mealsEaten;
 	int drinksTaken;
 	int stepsTaken;
@@ -23,6 +25,7 @@ public:
 	int getX() const;
 	int getY() const;
 	char getSymbol() const;
+	Color getColor() const;
 	int getHealth() const;
 	int getHunger() const;
 	int getThirst() const;

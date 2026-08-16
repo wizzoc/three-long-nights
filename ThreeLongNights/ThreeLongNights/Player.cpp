@@ -1,9 +1,10 @@
 #include "Player.h"
 #include "Animals.h"
+#include "Color.h"
 #include <iostream>
 
 Player::Player(int startingX, int startingY, int startingHunger, int startingThirst) :
-	x(startingX), y(startingY), health(10), hunger(startingHunger), thirst(startingThirst), symbol('@'), mealsEaten(0), drinksTaken(0), stepsTaken(0)
+	x(startingX), y(startingY), health(10), hunger(startingHunger), thirst(startingThirst), symbol('@'), color(Color::Orange), mealsEaten(0), drinksTaken(0), stepsTaken(0)
 { };
 
 int Player::getX() const
@@ -19,6 +20,11 @@ int Player::getY() const
 char Player::getSymbol() const
 {
 	return symbol;
+}
+
+Color Player::getColor() const
+{
+	return color;
 }
 
 int Player::getHealth() const

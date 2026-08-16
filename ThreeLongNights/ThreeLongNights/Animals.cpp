@@ -3,6 +3,7 @@
 #include "Animals.h"
 #include "Player.h"
 #include "GameHelpers.h"
+#include "Color.h"
 
 int stepToward(const int& from, const int& to)
 {
@@ -11,12 +12,17 @@ int stepToward(const int& from, const int& to)
 	else return 0;
 }
 
-Animal::Animal(int startingX, int startingY, char ascii, int startingHP, int foodValue) :
-	x(startingX), y(startingY), symbol(ascii), HP(startingHP), foodValue(foodValue)  { }
+Animal::Animal(int startingX, int startingY, char ascii, Color color, int startingHP, int foodValue) :
+	x(startingX), y(startingY), symbol(ascii), color(color), HP(startingHP), foodValue(foodValue)  { }
 
 char Animal::getSymbol() const
 {
 	return symbol;
+}
+
+Color Animal::getColor() const
+{
+	return color;
 }
 
 int Animal::getX() const
@@ -130,7 +136,7 @@ void Animal::takeDamage()
 
 
 Bear::Bear(int startingX, int startingY) :
-	homeX(startingX), homeY(startingY), Animal(startingX, startingY, 'B', 10, 10)
+	homeX(startingX), homeY(startingY), Animal(startingX, startingY, 'B', Color::Brown, 10, 10)
 { };
 
 bool Bear::isInTerritory(int px, int py) const
@@ -293,7 +299,7 @@ void Bear::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int ti
 }
 
 Chicken::Chicken(int startingX, int startingY) :
-	Animal(startingX, startingY, 'c', 2, 2) { }
+	Animal(startingX, startingY, 'c', Color::White, 2, 2) { }
 
 void Chicken::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals)
 {
@@ -325,7 +331,7 @@ void Chicken::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int
 }
 
 Boar::Boar(int startingX, int startingY, Bear& bear) :
-	bear(bear), Animal(startingX, startingY, 'P', 4, 4) { }
+	bear(bear), Animal(startingX, startingY, 'P', Color::Pink, 4, 4) { }
 
 void Boar::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals)
 {
@@ -388,7 +394,7 @@ int  Wolf::aggroTiles{ 0 };
 bool Wolf::playerSpotted{ false };
 
 Wolf::Wolf(int startingX, int startingY) :
-	Animal(startingX, startingY, 'W', 3, 2), spawnRegion(0), pathX(0), pathY(0)
+	Animal(startingX, startingY, 'W', Color::Silver, 3, 2), spawnRegion(0), pathX(0), pathY(0)
 {
 	alive = false;
 }

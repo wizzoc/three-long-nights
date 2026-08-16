@@ -1,9 +1,12 @@
 #ifndef TILES0192949101
 #define TILES0192949101
 
+#include "Color.h"
+
 class Tile
 {
 	char symbol;
+	Color color;
 	bool discovered;
 	bool hasResource;
 	int lastTickThatHadResource;
@@ -19,6 +22,7 @@ private:
 
 public:
 	char getSymbol() const;
+	Color getColor() const;
 	bool isDiscovered() const;
 	void discover();
 	TileType getTileType() const;

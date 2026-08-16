@@ -6,6 +6,7 @@
 #include "Player.h"
 #include "Animals.h"
 #include "GameHelpers.h"
+#include "Color.h"
 
 // prints the grid as passed to it with divisions between layers and labels the tick
 // also determines which tiles have been discovered
@@ -30,7 +31,7 @@ void renderView(std::vector<Tile>& world, int tick, const Player& player, std::v
 				{
 					if (x == animal->getX() && y == animal->getY() && animal->isAlive())
 					{
-						std::cout << ' ' << animal->getSymbol() << ' ';
+						std::cout << colorCode(animal->getColor()) << ' ' << animal->getSymbol() << ' ' << COLOR_RESET;
 						animalFound = true;
 						break;
 					}
@@ -39,14 +40,14 @@ void renderView(std::vector<Tile>& world, int tick, const Player& player, std::v
 				if (!animalFound)
 				{
 					if (x == player.getX() && y == player.getY())
-						std::cout << ' ' << player.getSymbol() << ' ';
+						std::cout << colorCode(player.getColor()) << ' ' << player.getSymbol() << ' ' << COLOR_RESET;
 					else
-						std::cout << ' ' << cell.getSymbol() << ' ';
+						std::cout << colorCode(cell.getColor()) << ' ' << cell.getSymbol() << ' ' << COLOR_RESET;
 				}
 			}
 			else
 			{
-				std::cout << " # ";
+				std::cout << colorCode(Color::DeepForest) <<  " # " << COLOR_RESET;
 			}
 		}
 
@@ -73,7 +74,7 @@ int main()
 	int startingThirst{ rand() % 2 == 0 ? 7 : 8 };
 	Player player{ 2, 3, startingHunger, startingThirst };
 
-	 
+	
 	int tick{ 1 };
 	std::vector<char> validActionChars{ 'w', 'a', 's', 'd', 'x'};
 	std::vector <Tile> world {createWorld()};

@@ -1,5 +1,6 @@
 #ifndef ANIMALS08475718
 #define ANIMALS08475718
+#include "Color.h"
 #include "Tile.h"
 #include <vector>
 
@@ -9,6 +10,7 @@ class Animal
 {
 protected:
 	char symbol;
+	Color color;
 	int x;
 	int y;
 	int HP;
@@ -20,6 +22,7 @@ protected:
 public:
 	enum class Approach { Away, Toward };
 	char getSymbol() const;
+	Color getColor() const;
 	int getX() const;
 	int getY() const;
 	bool isAlive() const;
@@ -31,7 +34,7 @@ public:
 	bool move(int x, int y, const std::vector<Tile>& world, const std::vector<Animal*>& animals);
 	void takeBestMove(int targetX, int targetY, const std::vector<Tile>& world, const std::vector<Animal*>& animals, Approach approach);
 	void takeDamage();
-	Animal(int startingX, int startingY, char ascii, int startingHP, int foodValue);
+	Animal(int startingX, int startingY, char ascii, Color color, int startingHP, int foodValue);
 };
 
 
