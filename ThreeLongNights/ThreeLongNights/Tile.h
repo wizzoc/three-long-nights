@@ -5,13 +5,8 @@
 
 class Tile
 {
-	char symbol;
 	Color color;
-	bool discovered;
-	bool hasResource;
 	int lastTickThatHadResource;
-	static constexpr int REPLENISH_TICKS{ 50 };
-	void respawnResource();
 public:
 	enum TileType
 	{
@@ -19,6 +14,11 @@ public:
 	};
 private:
 	TileType tileType;
+	bool discovered;
+	bool hasResource;
+	char symbol;
+	static constexpr int REPLENISH_TICKS{ 50 };
+	void respawnResource();
 
 public:
 	char getSymbol() const;

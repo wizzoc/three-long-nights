@@ -9,15 +9,15 @@ class Player;
 class Animal
 {
 protected:
-	char symbol;
 	Color color;
 	int x;
 	int y;
 	int HP;
-	bool alive {true};
 	int foodValue;
-	bool beingAttacked{ false };
 	int runAwayTiles{ 0 };
+	char symbol;
+	bool alive{ true };
+	bool beingAttacked{ false };
 
 public:
 	enum class Approach { Away, Toward };
@@ -65,8 +65,8 @@ public:
 
 class Boar : public Animal
 {
-	int aggroTiles{ 0 };
 	const Bear& bear;
+	int aggroTiles{ 0 };
 
 public:
 	void takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals) override;

@@ -12,14 +12,14 @@ class Player {
 	int health;
 	int hunger;
 	int thirst;
-	char symbol;
 	Color color;
 	int mealsEaten;
 	int drinksTaken;
 	int stepsTaken;
-	const int MAX_HUNGER{ 10 };
-	const int MAX_THIRST{ 10 };
-	const int MAX_HEALTH{ 10 };
+	static const int MAX_HUNGER{ 10 };
+	static const int MAX_THIRST{ 10 };
+	static const int MAX_HEALTH{ 10 };
+	char symbol;
 
 public:
 	int getX() const;
