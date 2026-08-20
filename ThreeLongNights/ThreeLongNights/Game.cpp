@@ -110,6 +110,19 @@ int main()
 	// game ends after 300 ticks (3 days)
 	while (tick <= 300 && player.getHealth() > 0)
 	{
+		bool dayCycleChanged{ isDay(tick - 1) != isDay(tick) };
+		if (dayCycleChanged)
+		{
+			if (isDay(tick))
+			{
+				messageLog += "The sun rises over the horizon and darkness flees from the land.\n";
+			}
+			else
+			{
+				messageLog += "The sun disappears beyond the treeline, shrouding the forest in night.\n";
+			}
+		}
+
 		if ((tick - 1) % 50 == 0 && tick != 1 && (tick - 1) % 100 != 0)
 		{
 			bool wolfStillOnMap{ false };
