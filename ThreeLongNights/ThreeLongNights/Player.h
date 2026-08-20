@@ -3,6 +3,7 @@
 
 #include "Tile.h"
 #include "Color.h"
+#include <string>
 
 class Animal;
 
@@ -33,8 +34,8 @@ public:
 	int getDrinksTaken() const;
 	int getStepsTaken() const;
 	void setPos(int newX, int newY);
-	void interactEntity(Animal& animal);
-	void interactTile(Tile& tile, int tick);
+	void interactEntity(Animal& animal, std::string& messageLog);
+	void interactTile(Tile& tile, int tick, std::string& messageLog);
 	void takeDamage(int damage);
 	void eat(int hungerValue);
 	void drink();

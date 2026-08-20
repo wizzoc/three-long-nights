@@ -270,7 +270,7 @@ void Bear::forage(std::vector<Tile>& world, Player& player, int tick, const std:
 	}
 }
 
-void Bear::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals)
+void Bear::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals, std::string& messageLog)
 {
 	if (wasDay && !isDay)
 		tilesToForage = rand() % 6 + 3;
@@ -290,7 +290,7 @@ void Bear::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int ti
 	{
 		int damageTaken{ rand() % 2 + 6 };
 		player.takeDamage(damageTaken);
-		std::cout << "The bear mauls you, dealing " << damageTaken << " damage!\n";
+		messageLog += "The bear mauls you, dealing " + std::to_string(damageTaken) + " damage!\n";
 
 		if (aggroTiles > 0 && !isInTerritory(player.getX(), player.getY()))
 			if (rand() % 100 + 1 <= 75)
@@ -301,7 +301,7 @@ void Bear::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int ti
 Chicken::Chicken(int startingX, int startingY) :
 	Animal(startingX, startingY, 'c', Color::White, 2, 2) { }
 
-void Chicken::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals)
+void Chicken::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals, std::string& messageLog)
 {
 	if (beingAttacked)
 	{
@@ -333,7 +333,7 @@ void Chicken::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int
 Boar::Boar(int startingX, int startingY, Bear& bear) :
 	bear(bear), Animal(startingX, startingY, 'P', Color::Pink, 4, 4) { }
 
-void Boar::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals)
+void Boar::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals, std::string& messageLog)
 {
 	if (beingAttacked && aggroTiles <= 0)
 		aggroTiles = rand() % 4 + 3;
@@ -344,7 +344,7 @@ void Boar::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int ti
 		if (x == player.getX() && y == player.getY())
 		{
 			player.takeDamage(1);
-			std::cout << "The boar attacks you with its horns!\n";
+			messageLog += "The boar attacks you with its horns, dealing 1 damage!\n";
 		}
 	}
 	else
@@ -421,7 +421,7 @@ void Wolf::setInitialPath(int x, int y)
 	pathY = y;
 }
 
-void Wolf::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals)
+void Wolf::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int tick, const std::vector<Animal*>& animals, std::string& messageLog)
 {
 	int xToCheck{ spawnRegion == 2 || spawnRegion == 4 ? pathX : x };
 	int yToCheck{ spawnRegion == 1 || spawnRegion == 3 ? pathY : y };
@@ -439,7 +439,7 @@ void Wolf::takeTurn(std::vector<Tile>& world, Player& player, bool isDay, int ti
 
 	if (x == player.getX() && y == player.getY())
 	{
-		std::cout << "A wolf leaps at you and bites you!\n";
+		messageLog += "A wolf lunges at you and bites you, dealing 2 damage!\n";
 		player.takeDamage(2);
 	}
 }

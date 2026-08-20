@@ -64,49 +64,49 @@ void Player::setPos(int newX, int newY)
 	stepsTaken++;
 }
 
-void Player::interactTile(Tile& tile, int tick)
+void Player::interactTile(Tile& tile, int tick, std::string& messageLog)
 {
 
 	if (tile.getTileType() == Tile::Water)
 	{
 		if (tile.getHasResource(tick))
 		{
-			std::cout << "You take a few sips from the water before you.\n";
+			messageLog += "You take a few sips from the water before you.\n";
 			drink();
 			tile.takeResource(tick);
 		}
 		else
 		{
-			std::cout << "There's hardly any water to drink. It'll have to refill.\n";
+			messageLog += "There's hardly any water to drink. It'll have to refill.\n";
 		}
 	}
 	else if (tile.getTileType() == Tile::Bush)
 	{
 		if (tile.getHasResource(tick))
 		{
-			std::cout << "You take some berries from the bush and eat them.\n";
+			messageLog += "You take some berries from the bush and eat them.\n";
 			eat(1);
 			tile.takeResource(tick);
 		}
 		else
 		{
-			std::cout << "The bush is bare.\n";
+			messageLog += "The bush is bare.\n";
 		}
 	}
 	else
 	{
-		std::cout << "You feel the grass. The grass almost seems like it's feeling back.\n";
+		messageLog += "You feel the grass. The grass almost seems like it's feeling back.\n";
 	}
 }
 
-void Player::interactEntity(Animal& animal)
+void Player::interactEntity(Animal& animal, std::string& messageLog)
 {
 	animal.takeDamage();
-	std::cout << "You attack the animal with your bare fists! ";
+	messageLog += "You attack the animal with your bare fists! ";
 
 	if (!animal.isAlive())
 	{
-		std::cout << "The animal dies, and you do what you must for sustenance.";
+		messageLog += "The animal dies, and you do what you must for sustenance.";
 		eat(animal.getFoodValue());
 	}
 

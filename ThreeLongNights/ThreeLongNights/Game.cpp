@@ -10,8 +10,11 @@
 
 // prints the grid as passed to it with divisions between layers and labels the tick
 // also determines which tiles have been discovered
-void renderView(std::vector<Tile>& world, int tick, const Player& player, std::vector<Animal*>&animals)
+void renderView(std::vector<Tile>& world, int tick, const Player& player, std::vector<Animal*>&animals, std::string& messageLog)
 {
+	// clear screen
+	std::cout << "\033[2J\033[H";
+
 	std::string timeOfDay { isDay(tick) ? "Day" : "Night"};
 	int radius{ isDay(tick) ? 3 : 2 };
 
@@ -53,6 +56,10 @@ void renderView(std::vector<Tile>& world, int tick, const Player& player, std::v
 
 		std::cout << '\n';
 	}
+
+	// paste damage messages, "you can't go there" messages, etc here
+	// below screen and above action prompt
+	std::cout << messageLog << '\n';
 }
 
 int getRandomHungerTickInterval()
@@ -69,6 +76,8 @@ int getRandomThirstTickInterval()
 int main()
 {
 	srand(static_cast<unsigned>(time(nullptr)));
+
+	std::string messageLog{};
 
 	int startingHunger{ rand() % 2 == 0 ? 7 : 8 };
 	int startingThirst{ rand() % 2 == 0 ? 7 : 8 };
@@ -120,7 +129,8 @@ int main()
 
 		int newX{ player.getX()};
 		int newY{ player.getY()};
-		renderView(world, tick, player, animals);
+		renderView(world, tick, player, animals, messageLog);
+		messageLog = "";
 
 		char playerInput{ getValidatedPlayerAction("Type w/a/s/d for movement, or x to open the interact options.", validActionChars)};
 		bool playerTriedToMove{ playerInput != 'x' && playerInput != 'X'};
@@ -135,7 +145,7 @@ int main()
 			}
 			else
 			{
-				std::cout << "You can't go that way.\n";
+				messageLog += "You can't go that way.\n";
 			}
 		}
 		else
@@ -151,25 +161,25 @@ int main()
 				{
 					if (animal->getX() == newX && animal->getY() == newY && animal->isAlive())
 					{
-						player.interactEntity(*animal);
+						player.interactEntity(*animal, messageLog);
 						animalFound = true;
 						break;
 					}
 				}
 
 				if (!animalFound)
-					player.interactTile(world[cellIndex(newX, newY)], tick);
+					player.interactTile(world[cellIndex(newX, newY)], tick, messageLog);
 			}
 			else
 			{
-				std::cout << "There is no valid tile to interact with!\n";
+				messageLog += "There is no valid tile to interact with!\n";
 			}
 		}
 
 		for (Animal* animal : animals)
 		{
 			if (animal->isAlive())
-				animal->takeTurn(world, player, isDay(tick), tick, animals);
+				animal->takeTurn(world, player, isDay(tick), tick, animals, messageLog);
 		}
 
 		if (tick >= hungerTick)
@@ -188,18 +198,17 @@ int main()
 		{
 			if (player.getHunger() == 0)
 			{
-				std::cout << "You're starving...\n";
+				messageLog += "You're starving... \n";
 			}
 
 			if (player.getThirst() == 0)
 			{
-				std::cout << "You're dying of dehydration...\n";
+				messageLog += "You're dying of dehydration... \n";
 			}
 			player.takeDamage(1);
 		}
 
 		tick++;
-		std::cout << '\n';
 	}
 
 	if (player.getHealth() > 0)
