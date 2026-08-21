@@ -2,11 +2,39 @@
 #include <vector>
 #include <cstdlib>
 #include <ctime>
+#include <thread>
+#include <chrono>
 #include "Tile.h"
 #include "Player.h"
 #include "Animals.h"
 #include "GameHelpers.h"
 #include "Color.h"
+
+void narrate(const std::string& message, int seconds)
+{
+	std::cout << message << '\n' << std::flush;
+	std::this_thread::sleep_for(std::chrono::seconds(seconds));
+}
+
+// play the intro cutscene to the game before starting main's other logic
+void playIntro()
+{
+	narrate("You're on a flight over the American wilderness.", 3);
+	narrate("The blades of the helicopter whir around you as you lean out of the door to view the world beneath you.", 3);
+	narrate("Beautiful rivers, batches of trees, and even a bear or two can be seen living their lives among the forest floor.", 5);
+
+	narrate("", 1);
+	narrate("Suddenly, a loud clang is heard from above you, blood and feathers splattering all over your face. A bird flew into the blades!", 3);
+	narrate("The helicopter loses control as the blades spin randomly, out of its usual rhythm to keep you hovering. You begin spinning down!", 3);
+	narrate("The helicopter flings you out before it hits the ground, and a thick treeline breaks your fall from being fatal.", 3);
+	narrate("After a few harsh branch-bounces, your body slams against the forest floor. You're knocked unconscious.", 5);
+
+	narrate("", 1);
+	narrate("You awaken, surrounded by a thick, impenetrable treeline.", 3);
+	narrate("You can see smoke above the treeline. That must be where your helicopter landed.", 3);
+	narrate("You remember that the helicopter had an SOS signal. You hope somebody pressed it on your way down.", 3);
+	narrate("Even if they did, rescue is going to be three days away. You're going to have to survive Three Long Nights.", 5);
+}
 
 // prints the grid as passed to it with divisions between layers and labels the tick
 // also determines which tiles have been discovered
@@ -75,6 +103,8 @@ int getRandomThirstTickInterval()
 // main game loop
 int main()
 {
+	playIntro();
+
 	srand(static_cast<unsigned>(time(nullptr)));
 
 	std::string messageLog{};
@@ -261,6 +291,8 @@ int main()
 	std::cout << "Drinks taken: " << player.getDrinksTaken() << '\n';
 	std::cout << "Steps taken: " << player.getStepsTaken() << '\n';
 	std::cout << "Original tiles discovered: " << tilesDiscovered << "/" << WIDTH * HEIGHT << '\n';
+
+	std::this_thread::sleep_for(std::chrono::seconds(3));
 
 	std::cin.get();
 	return 0;
