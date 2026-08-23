@@ -2,7 +2,7 @@
 
 An ASCII grid-based survival game written in C++ with no external libraries or engine, run entirely in your terminal. Survive 300 ticks to be rescued, but be careful not to succumb to the wilderness.
 
-![Gameplay](assets/gameplay.gif)
+![Gameplay](assets/ThreeLongNights.gif)
 
 ## About
 
