@@ -40,4 +40,4 @@ This project will only run on Windows as it uses ANSI escape sequences to render
 
 **Greedy movement was decided on over pathfinding.** Animals see one tile ahead and round simple obstacles, but can be trapped by concave ones. That ceiling is deliberate. The alternative is a real pathfinder, which I have decided is more machinery and complexity than the size of the grid justifies.
 
-**Events return text instead of printing it.** Because the screen is cleared every frame, anything printed during turn resolution would be wiped before the player could read it. Turn events append to a message log instead, which the renderer prints below the map and then clears — separating when something happens from when it is shown.
+**Events return text instead of printing it.** Because the screen is cleared every frame, anything printed during turn resolution would be wiped before the player could read it. Turn events append to a message log instead, which the renderer prints below the map and then clears, separating when something happens from when it is shown.
