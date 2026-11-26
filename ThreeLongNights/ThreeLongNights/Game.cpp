@@ -9,6 +9,8 @@
 #include "Animals.h"
 #include "GameHelpers.h"
 #include "Color.h"
+#define NOMINMAX
+#include <Windows.h>
 
 void narrate(const std::string& message, int seconds)
 {
@@ -103,6 +105,19 @@ int getRandomThirstTickInterval()
 // main game loop
 int main()
 {
+	// Turn on ANSI escape code support for this console window
+	HANDLE console{ GetStdHandle(STD_OUTPUT_HANDLE) };
+	DWORD mode{};
+
+	if (!GetConsoleMode(console, &mode) ||
+		!SetConsoleMode(console, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING))
+	{
+		std::cout << "This console can't display the game.\n"
+			"Try running it in Windows Terminal. Press Enter to exit.";
+		std::cin.get();
+		return 1;
+	}
+
 	playIntro();
 
 	srand(static_cast<unsigned>(time(nullptr)));
