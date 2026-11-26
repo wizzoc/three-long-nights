@@ -13,6 +13,7 @@ While on a helicopter ride over a patch of the American wilderness, your helicop
 Three Long Nights uses a five-button control system with W/A/S/D for traditional movement and X to open up the interact menu (all buttons must be typed with ENTER after to submit it as your move). You must manage your hunger and thirst by eating berries and drinking from water tiles while avoiding the bear and the same pack of wolves that migrate around the area during night. If you survive 300 ticks, rescue arrives.
 
 ## Running It
+Requires Windows 10 or later.
 
 Download the .exe from the Releases page; keep in mind Windows SmartScreen will send a warning as it's unsigned. To play, press "More info" and "Run Anyway".
 
